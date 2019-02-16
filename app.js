@@ -14,7 +14,7 @@ const port = process.env.PORT || 3000;
 
 const db = mongoose.connect('mongodb://localhost/monsterAPI')
 const Monster = require('./models/monsterModel')
-const monsterRouter = express.Router()
+const monsterRouter = require('./routes/monsterRouter')(Monster)
 
 app.use(morgan('tiny'))
 app.use(bodyParser.json())
@@ -24,27 +24,6 @@ app.use(cookieParser())
 
 app.set('json spaces', 2)
 
-monsterRouter.route('/monsters')
-    .get((req, res) => {
-        if(req.query) {
-            query = req.query
-        }
-        Monster.find((err, monsters) => {
-            if(err) {
-                return res.send(err)
-            }
-            return res.send(monsters)
-        })
-    })
-monsterRouter.route('/monsters/:monsterId')
-    .get((req, res) => {
-        Monster.findById(req.params.monsterId, (err, monster) => {
-            if(err) {
-               return res.send(err)
-            }
-            return res.json(monster)
-        })
-    })
 
 app.use('/api', monsterRouter)
 
@@ -57,40 +36,3 @@ app.listen(port, () => {
 })
 
 
-///table for users with username ID, password, timestamp
-//table for monsters they've created using ID to connect 
-//
-
-const beetle = {
-    "damageValueService":{},
-    "moves":["Fly"]
-    ,"monsterTags":
-        [{"description":"Cautious"
-        ,"modifier": {
-            "operation":"text",
-            "value":"It prizes survival over aggression."
-        }
-    }],
-    "weaponTags":[],
-    "name":"Beetle",
-    "description":"A beetle is a bug what does what it wants.",
-    "instinct":"To crawl around",
-    "groupSize":{
-        "key":"large_groups",
-        "description":
-        "Large Groups",
-        "tags":[]
-    },
-    "size": {
-        "key":"tiny",
-        "description":"Tiny", 
-        "tags":[]
-    },
-    "defenses": {
-        "key":"cloth_flesh",
-        "description":"Cloth or Flesh",
-        "tags":[]
-    },
-    "attackName":"Pinch",
-    "specialQuality":"Gross"
-}
