@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 
+const app = require('../app.js');
 const https = require('https');
 const fs = require('fs');
-const hostname = '127.0.0.1';
 const port = 3002;
 
 /**
@@ -16,11 +16,7 @@ var options = {
     cert: cert
 };
 
-var server = https.createServer(options, (req, res) => {
-    res.end('here we are!');
-});
+var server = https.createServer(options, app);
 
-server.listen(port, () => {
-  console.log(`Server running at http://${hostname}:${port}/`);
-});
+server.listen(port);
 
