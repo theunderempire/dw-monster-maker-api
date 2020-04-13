@@ -6,7 +6,7 @@ var path = require('path');
 var bodyParser = require('body-parser');
 var http = require('http');
 var morgan = require('morgan');
-// var jwt = require('jsonwebtoken');
+var jwt = require('jsonwebtoken');
 var config = require('./config');
 
 var mongo = require('mongo');
@@ -14,7 +14,7 @@ var monk = require('monk');
 var db = monk('0.0.0.0:27017/monster-maker-api');
 
 var index = require('./routes/index');
-// var token = require('./routes/token');
+var token = require('./routes/token');
 
 var app = express();
 
