@@ -15,6 +15,7 @@ var db = monk('0.0.0.0:27017/monster-maker-api');
 
 var index = require('./routes/index');
 var token = require('./routes/token');
+var list = require('./routes/monsterList');
 
 var app = express();
 
@@ -47,6 +48,7 @@ app.all("/*", function (req, res, next) {
 
 app.use('/', index);
 app.use('/token', token);
+app.use('/monsterList', list);
 
 app.use(function (req, res, next) {
   var token = req.body.token || req.query.token || req.headers['x-access-token'];
