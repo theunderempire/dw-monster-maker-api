@@ -55,5 +55,5 @@ var MonsterListService = function () {
     }
 };
 
-module.exports = IngredientService;
+module.exports = MonsterListService;
 
