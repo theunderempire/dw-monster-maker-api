@@ -30,8 +30,8 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Make our db accessible to our router
 app.use(connectDb);
 setAllowedHeaders();
-setRoutes();
 app.use(validateRequest);
+setRoutes();
 app.use(set404);
 app.use(set500);
 
@@ -86,21 +86,19 @@ function validateRequest(req, res, next) {
   }
 
   if (token) {
-    validateToken(req, res);
+    validateToken(token, req, res, next);
   } else {
     rejectRequest(res);
   }
 }
 
-function validateToken(req, res) {
+function validateToken(token, req, res, next) {
   jwt.verify(token, app.get('superSecret'), function (err, decoded) {
     if (err) {
       return res.json({ success: false, message: 'Failed to authenticate token.' });
     } else {
       req.decoded = decoded;
-      // TODO: UNDO THIS
-      res.json({'decoded': decoded});
-      // next();
+      next();
     }
   });
 }
