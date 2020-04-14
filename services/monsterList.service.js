@@ -2,11 +2,14 @@ var RequestService = require('./request.service');
 var requestService = new RequestService();
 
 var MonsterListService = function () {
-    this.addOrUpdateIngredient = addOrUpdateIngredient;
-    this.getIngredientListForUser = getIngredientListForUser;
+    this.addOrUpdateList = addOrUpdateList;
+    this.getMonsterListForUser = getMonsterListForUser;
 
-    // Updates the list for the user with the passed id with the request body
-    function addOrUpdateLit(req, res) {
+    function addOrUpdateList(req, res) {
+      res.json({
+        "msg": "addOrUpdateList"
+      });
+      /*
         var id = req.params.userId;
         var collection = getMonsterListCollection(req);
 
@@ -26,10 +29,14 @@ var MonsterListService = function () {
         } else {
             requestService.returnUnauthorized(res);
         }
+        */
     }
 
-    // Returns the ingredient list for a specific user
-    function getIngredientListForUser(req, res) {
+    function getMonsterListForUser(req, res) {
+      res.json({
+        "msg": "getMonsterList"
+      });
+      /*
         var id = req.params.userId;
         var collection = getMonsterListCollection(req);
 
@@ -40,9 +47,9 @@ var MonsterListService = function () {
         } else {
             requestService.returnUnauthorized(res);
         }
+        */
     }
 
-    // Returns the 'recipelist' collection from the db
     function getMonsterListCollection(req) {
         return requestService.getCollection(req, 'list');
     }
