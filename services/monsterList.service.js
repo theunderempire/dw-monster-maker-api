@@ -1,24 +1,48 @@
+var MonsterService = require("./monster.service");
+var monsterService = new MonsterService();
 var RequestService = require("./request.service");
 var requestService = new RequestService();
 
 var MonsterListService = function () {
   this.addOrUpdateList = addOrUpdateList;
-  this.getMonsterListForUser = getMonsterListForUser;
+  this.getMonsterListsForUser = getMonsterListsForUser;
 
   function addOrUpdateList(req, res) {
     var id = req.params.userId;
     var collection = getMonsterListCollection(req);
+    var monsterIds = getMonsterIds(req.body.list.monsters);
 
     if (requestService.checkUser(req, id)) {
       collection.update(
         { userId: id },
-        {
-          userId: id,
-          lists: req.body.monsterLists,
+        { 
+          $set: {
+            userId: id,
+            name: req.body.list.name,
+            monsters: monsterIds
+          }
         },
-        { upsert: true },
-        function (err, result) {
-          requestService.printMsg(res, err, "list updated");
+        { "upsert": true },
+        function(err, result) {
+          var monsterCollection = monsterService.getMonsterCollection(req);
+
+          req.body.list.monsters.forEach((monster) => {
+            monsterCollection.update(
+              { id: monster.id  },
+              {
+                $set: {
+                  moves: monster.moves,
+                  monsterTags: monster.monsterTags,
+                  weaponTags: monster.weaponTags,
+                  id: monster.id,
+                  name: monster.name,
+                  description: monster.description
+                },
+              },
+              { "upsert": true  }
+            );
+          });
+          requestService.printMsg(res, err, 'updated');
         }
       );
     } else {
@@ -26,26 +50,27 @@ var MonsterListService = function () {
     }
   }
 
-  function getMonsterListForUser(req, res) {
-    res.json({
-      msg: "getMonsterList",
-    });
-    /*
-        var id = req.params.userId;
-        var collection = getMonsterListCollection(req);
+  function getMonsterListsForUser(req, res) {
+    var id = req.params.userId;
+    var collection = getMonsterListCollection(req);
 
-        if (requestService.checkUser(req, id)) {
-            collection.find({"userId" : id},{},function(e, docs){
-                res.json({success: true, data: docs});
-            });
-        } else {
-            requestService.returnUnauthorized(res);
-        }
-        */
+    if (requestService.checkUser(req, id)) {
+        collection.find({"userId" : id},{},function(e, docs){
+            res.json({success: true, data: docs});
+        });
+    } else {
+        requestService.returnUnauthorized(res);
+    }
   }
 
   function getMonsterListCollection(req) {
-    return requestService.getCollection(req, "list");
+    return requestService.getCollection(req, "lists");
+  }
+
+  function getMonsterIds(monsters) {
+    return monsters.map((monster) => {
+      return monster.id;
+    });
   }
 };
 
