@@ -4,19 +4,13 @@ var path = require('path');
 // var logger = require('morgan');
 // var cookieParser = require('cookie-parser');
 var bodyParser = require('body-parser');
-var http = require('http');
-var morgan = require('morgan');
 var jwt = require('jsonwebtoken');
 var config = require('./config');
-
-var mongo = require('mongo');
 var monk = require('monk');
 var db = monk('0.0.0.0:27017/monster-maker-api');
-
 var index = require('./routes/index');
 var token = require('./routes/token');
 var list = require('./routes/monsterList');
-
 var app = express();
 
 app.set('superSecret', config.secret);
@@ -34,56 +28,32 @@ app.use(bodyParser.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // Make our db accessible to our router
-app.use(function (req, res, next) {
+app.use(connectDb);
+setAllowedHeaders();
+setRoutes();
+app.use(validateRequest);
+app.use(set404);
+app.use(set500);
+
+function connectDb(req, res, next) {
   req.db = db;
   next();
-});
+}
 
-app.all("/*", function (req, res, next) {
-  res.header('Access-Control-Allow-Origin', '*');
-  res.header('Access-Control-Allow-Methods', 'GET, PUT, POST, DELETE, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Content-Length, X-Requested-With, X-Access-Token');
-  next();
-});
+function rejectRequest(res) {
+  return res.status(403).send({
+    success: false,
+    message: 'No token provided.'
+  });
+}
 
-app.use('/', index);
-app.use('/token', token);
-app.use('/monsterList', list);
-
-app.use(function (req, res, next) {
-  var token = req.body.token || req.query.token || req.headers['x-access-token'];
-
-  if (req.method === 'OPTIONS') {
-    res.send('op');
-  }
-
-  if (token) {
-    jwt.verify(token, app.get('superSecret'), function (err, decoded) {
-      if (err) {
-        return res.json({ success: false, message: 'Failed to authenticate token.' });
-      } else {
-        req.decoded = decoded;
-        next();
-      }
-    });
-
-  } else {
-    return res.status(403).send({
-      success: false,
-      message: 'No token provided.'
-    });
-
-  }
-});
-
-app.use(function (req, res, next) {
+function set404(req, res, next) {
   var err = new Error('Not Found');
   err.status = 404;
   next(err);
-});
+}
 
-// error handler
-app.use(function (err, req, res, next) {
+function set500(err, req, res, next) {
   // set locals, only providing error in development
   res.locals.message = err.message;
   res.locals.error = req.app.get('env') === 'development' ? err : {};
@@ -91,6 +61,46 @@ app.use(function (err, req, res, next) {
   // render the error page
   res.status(err.status || 500);
   res.render('error');
-});
+}
+
+function setAllowedHeaders() {
+  app.all("/*", function (req, res, next) {
+    res.header('Access-Control-Allow-Origin', '*');
+    res.header('Access-Control-Allow-Methods', 'GET, PUT, POST, DELETE, OPTIONS');
+    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, Content-Length, X-Requested-With, X-Access-Token');
+    next();
+  });
+}
+
+function setRoutes() {
+  app.use('/', index);
+  app.use('/token', token);
+  app.use('/monsterList', list);
+}
+
+function validateRequest(req, res, next) {
+  var token = req.body.token || req.query.token || req.headers['x-access-token'];
+
+  if (req.method === 'OPTIONS') {
+    res.send('op');
+  }
+
+  if (token) {
+    validateToken(req, res);
+  } else {
+    rejectRequest(res);
+  }
+}
+
+function validateToken(req, res) {
+  jwt.verify(token, app.get('superSecret'), function (err, decoded) {
+    if (err) {
+      return res.json({ success: false, message: 'Failed to authenticate token.' });
+    } else {
+      req.decoded = decoded;
+      next();
+    }
+  });
+}
 
 module.exports = app;
