@@ -1,42 +1,36 @@
-var RequestService = require('./request.service');
+var RequestService = require("./request.service");
 var requestService = new RequestService();
 
 var MonsterListService = function () {
-    this.addOrUpdateList = addOrUpdateList;
-    this.getMonsterListForUser = getMonsterListForUser;
+  this.addOrUpdateList = addOrUpdateList;
+  this.getMonsterListForUser = getMonsterListForUser;
 
-    function addOrUpdateList(req, res) {
-      res.json({
-        "msg": "addOrUpdateList"
-      });
-      /*
-        var id = req.params.userId;
-        var collection = getMonsterListCollection(req);
+  function addOrUpdateList(req, res) {
+    var id = req.params.userId;
+    var collection = getMonsterListCollection(req);
 
-        if (requestService.checkUser(req, id)) {
-            collection.update(
-                {"userId" : id},
-                {
-                    "userId" : id,
-                    "ingredientList" : req.body.ingredientList,
-                    "completedList" : req.body.completedList
-                },
-                { 'upsert' : true },
-                function(err, result){
-                    requestService.printMsg(res, err, 'list updated');
-                }
-            );
-        } else {
-            requestService.returnUnauthorized(res);
+    if (requestService.checkUser(req, id)) {
+      collection.update(
+        { userId: id },
+        {
+          userId: id,
+          lists: req.body.monsterLists,
+        },
+        { upsert: true },
+        function (err, result) {
+          requestService.printMsg(res, err, "list updated");
         }
-        */
+      );
+    } else {
+      requestService.returnUnauthorized(res);
     }
+  }
 
-    function getMonsterListForUser(req, res) {
-      res.json({
-        "msg": "getMonsterList"
-      });
-      /*
+  function getMonsterListForUser(req, res) {
+    res.json({
+      msg: "getMonsterList",
+    });
+    /*
         var id = req.params.userId;
         var collection = getMonsterListCollection(req);
 
@@ -48,12 +42,11 @@ var MonsterListService = function () {
             requestService.returnUnauthorized(res);
         }
         */
-    }
+  }
 
-    function getMonsterListCollection(req) {
-        return requestService.getCollection(req, 'list');
-    }
+  function getMonsterListCollection(req) {
+    return requestService.getCollection(req, "list");
+  }
 };
 
 module.exports = MonsterListService;
-
