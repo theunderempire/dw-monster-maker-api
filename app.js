@@ -98,7 +98,9 @@ function validateToken(req, res) {
       return res.json({ success: false, message: 'Failed to authenticate token.' });
     } else {
       req.decoded = decoded;
-      next();
+      // TODO: UNDO THIS
+      res.json({'decoded': decoded});
+      // next();
     }
   });
 }
