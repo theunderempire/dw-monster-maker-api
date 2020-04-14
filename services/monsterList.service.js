@@ -15,20 +15,20 @@ var MonsterListService = function () {
     if (requestService.checkUser(req, id)) {
       collection.update(
         { userId: id },
-        { 
+        {
           $set: {
             userId: id,
             name: req.body.list.name,
-            monsters: monsterIds
-          }
+            monsters: monsterIds,
+          },
         },
-        { "upsert": true },
-        function(err, result) {
+        { upsert: true },
+        function (err, result) {
           var monsterCollection = monsterService.getMonsterCollection(req);
 
           req.body.list.monsters.forEach((monster) => {
             monsterCollection.update(
-              { id: monster.id  },
+              { id: monster.id },
               {
                 $set: {
                   moves: monster.moves,
@@ -36,13 +36,14 @@ var MonsterListService = function () {
                   weaponTags: monster.weaponTags,
                   id: monster.id,
                   name: monster.name,
-                  description: monster.description
+                  description: monster.description,
                 },
               },
-              { "upsert": true  }
+              { upsert: true }
             );
           });
-          requestService.printMsg(res, err, 'updated');
+
+          requestService.printMsg(res, err, "updated");
         }
       );
     } else {
@@ -55,11 +56,11 @@ var MonsterListService = function () {
     var collection = getMonsterListCollection(req);
 
     if (requestService.checkUser(req, id)) {
-        collection.find({"userId" : id},{},function(e, docs){
-            res.json({success: true, data: docs});
-        });
+      collection.find({ userId: id }, {}, function (e, docs) {
+        res.json({ success: true, data: docs });
+      });
     } else {
-        requestService.returnUnauthorized(res);
+      requestService.returnUnauthorized(res);
     }
   }
 
