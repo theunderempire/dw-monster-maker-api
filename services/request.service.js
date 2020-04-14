@@ -16,11 +16,13 @@ var RequestService = function () {
     }
 
     function printMsg(res, err, msg) {
-        var resMsg = err === null ?
-            {"msg": msg} :
-            {msg: "error: " + err};
+      var isError = err !== null;
+      var resMsg = isError ?
+        {"msg": msg} :
+        {msg: "error: " + err};
+      var responseStatus = isError ? 500 : 200; 
 
-        res.json({success: true, data: resMsg});
+      res.status(responseStatus).json({success: true, data: resMsg});
     }
 
     // Returns a standard unauthorized message
